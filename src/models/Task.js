@@ -1,6 +1,12 @@
-const mongoose = require('mongoose');
+import mongoose from 'mongoose';
 
 const taskSchema = new mongoose.Schema({
+    user: {
+        type: mongoose.Schema.Types.ObjectId,
+        ref: 'User',
+        required: [true, 'User is required'],
+        index: true // 🔥 Index for faster queries
+    },
     title: {
         type: String,
         required: [true, 'Title is required'],
@@ -36,7 +42,12 @@ const taskSchema = new mongoose.Schema({
         default: true
     }
 }, {
-    timestamps: true // 👈 THIS replaces createdAt & updatedAt safely
+    timestamps: true // Auto-generates createdAt & updatedAt
 });
 
-module.exports = mongoose.model('Task', taskSchema);
+// Compound index for user + isActive (faster filtering)
+taskSchema.index({ user: 1, isActive: 1 });
+
+const Task = mongoose.model('Task', taskSchema);
+
+export default Task;
